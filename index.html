@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monarch Butterfly — A Research Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --forest: #111c11;
+  --deep: #0a120a;
+  --moss: #3d5c3a;
+  --sage: #6b8f5e;
+  --amber: #e8913a;
+  --gold: #d4a843;
+  --cream: #f5ede0;
+  --muted: rgba(245,237,224,0.6);
+  --faint: rgba(245,237,224,0.35);
+  --card-bg: rgba(255,255,255,0.04);
+  --border: rgba(232,145,58,0.18);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--forest);
+  color: var(--cream);
+  font-family: 'Lora', Georgia, serif;
+  overflow-x: hidden;
+}
+
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9000;
+}
+
+#prog {
+  position:fixed; top:0; left:0; height:2px;
+  background:linear-gradient(90deg,var(--amber),var(--gold));
+  z-index:8000; width:0; transition:width 0.1s;
+}
+
+#dots {
+  position:fixed; right:20px; top:50%;
+  transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:10px;
+  z-index:500;
+}
+.dot {
+  width:7px; height:7px; border-radius:50%;
+  border:1.5px solid rgba(232,145,58,0.35);
+  background:transparent; cursor:pointer; transition:all 0.3s;
+}
+.dot.on { background:var(--amber); border-color:var(--amber); transform:scale(1.5); }
+
+/* HERO */
+#hero {
+  min-height:100vh;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; padding:80px 40px;
+  background:radial-gradient(ellipse at 40% 60%, #1e341e 0%, #080f08 100%);
+  position:relative; overflow:hidden;
+}
+.h-eye {
+  font-family:'DM Mono',monospace; font-size:11px;
+  letter-spacing:.38em; text-transform:uppercase;
+  color:var(--amber); margin-bottom:20px;
+  opacity:0; animation:fup 1s .3s forwards;
+}
+.h-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(48px,9vw,100px); font-weight:700; line-height:1.0;
+  opacity:0; animation:fup 1s .6s forwards; margin-bottom:10px;
+}
+.h-title em { color:var(--amber); font-style:italic; }
+.h-sub {
+  font-family:'Playfair Display',serif; font-style:italic;
+  font-size:clamp(15px,2vw,20px); color:var(--sage);
+  max-width:480px; line-height:1.65;
+  opacity:0; animation:fup 1s .9s forwards; margin-bottom:40px;
+}
+.h-meta {
+  font-family:'DM Mono',monospace; font-size:11px;
+  color:var(--faint); letter-spacing:.1em;
+  opacity:0; animation:fup 1s 1.2s forwards;
+}
+.h-bug {
+  font-size:64px; margin-bottom:28px;
+  opacity:0; animation:fdown 1s .1s forwards;
+  filter:drop-shadow(0 0 24px rgba(232,145,58,.35));
+}
+.scroll-cue {
+  position:absolute; bottom:28px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:7px;
+  opacity:0; animation:fin 1s 2s forwards;
+}
+.scroll-cue span {
+  font-family:'DM Mono',monospace; font-size:9px;
+  letter-spacing:.35em; text-transform:uppercase; color:var(--faint);
+}
+.sc-line {
+  width:1px; height:36px;
+  background:linear-gradient(to bottom,rgba(232,145,58,.5),transparent);
+  animation:pulse 2s ease-in-out infinite;
+}
+.floater {
+  position:absolute; pointer-events:none; user-select:none;
+  opacity:.05; animation:float 9s ease-in-out infinite;
+}
+
+/* STAGE SECTIONS */
+.stage {
+  padding:72px 48px 80px;
+  position:relative;
+  border-top:1px solid rgba(232,145,58,.08);
+}
+.stage:nth-child(odd)  { background:linear-gradient(160deg,#0e180e 0%,#111c11 100%); }
+.stage:nth-child(even) { background:linear-gradient(160deg,#111c11 0%,#0a120a 100%); }
+
+/* stage header */
+.stage-header {
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center; gap:20px;
+  margin-bottom:40px;
+  opacity:0; transform:translateY(16px);
+  transition:all .6s ease;
+}
+.stage-header.on { opacity:1; transform:translateY(0); }
+
+.stage-num {
+  font-family:'Playfair Display',serif;
+  font-size:72px; font-weight:700; line-height:1;
+  color:rgba(232,145,58,.12); letter-spacing:-.02em; user-select:none;
+}
+.stage-label {
+  font-family:'DM Mono',monospace; font-size:10px;
+  letter-spacing:.35em; text-transform:uppercase;
+  color:var(--amber); margin-bottom:6px; opacity:.8;
+}
+.stage-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(22px,2.8vw,34px); font-weight:700; line-height:1.15;
+}
+.stage-title em { color:var(--amber); font-style:italic; }
+.stage-time-badge {
+  font-family:'DM Mono',monospace; font-size:11px;
+  color:var(--amber); opacity:.5;
+  border:1px solid rgba(232,145,58,.2);
+  padding:6px 14px; border-radius:2px; white-space:nowrap;
+}
+
+/* THREE-COLUMN BODY */
+.stage-body {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:22px; align-items:start;
+}
+
+.col-head {
+  font-family:'DM Mono',monospace; font-size:9px;
+  letter-spacing:.35em; text-transform:uppercase;
+  color:var(--amber); opacity:.55;
+  border-bottom:1px solid rgba(232,145,58,.12);
+  padding-bottom:10px; margin-bottom:16px;
+}
+
+/* COL 1: idea */
+.idea-col {
+  opacity:0; transform:translateX(-18px);
+  transition:all .65s ease;
+}
+.idea-col.on { opacity:1; transform:translateX(0); }
+
+.idea-card {
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-left:3px solid var(--amber);
+  padding:22px;
+}
+.ic-before {
+  font-family:'DM Mono',monospace; font-size:10px;
+  letter-spacing:.2em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:8px; opacity:.7;
+}
+.ic-body {
+  font-size:13.5px; line-height:1.78;
+  color:var(--muted); margin-bottom:16px;
+}
+.ic-shift {
+  background:rgba(232,145,58,.07);
+  border:1px solid rgba(232,145,58,.14);
+  padding:13px 15px;
+}
+.ic-shift-label {
+  font-family:'DM Mono',monospace; font-size:9px;
+  letter-spacing:.25em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:6px;
+}
+.ic-shift p {
+  font-style:italic; font-size:13px;
+  color:rgba(212,168,67,.9); line-height:1.6;
+}
+
+/* COL 2: questions */
+.q-col {
+  opacity:0; transform:translateY(18px);
+  transition:all .65s .1s ease;
+}
+.q-col.on { opacity:1; transform:translateY(0); }
+
+.q-item {
+  display:flex; gap:10px; align-items:flex-start;
+  padding:12px 0;
+  border-bottom:1px solid rgba(245,237,224,.05);
+}
+.q-item:last-child { border-bottom:none; }
+.q-mark {
+  font-family:'Playfair Display',serif;
+  font-size:26px; font-weight:700; line-height:1;
+  color:rgba(232,145,58,.15); flex-shrink:0; width:22px;
+}
+.q-text {
+  font-size:13px; line-height:1.65;
+  color:var(--muted); font-style:italic; flex:1;
+}
+.q-time {
+  font-family:'DM Mono',monospace; font-size:9px;
+  color:rgba(245,237,224,.2); white-space:nowrap; padding-top:2px;
+}
+
+/* COL 3: searches */
+.s-col {
+  opacity:0; transform:translateX(18px);
+  transition:all .65s .2s ease;
+}
+.s-col.on { opacity:1; transform:translateX(0); }
+
+.s-entry {
+  display:flex; gap:8px; align-items:flex-start;
+  padding:8px 10px;
+  background:rgba(255,255,255,.02);
+  margin-bottom:4px;
+  border-left:2px solid transparent;
+  transition:border-color .2s, background .2s;
+}
+.s-entry:hover {
+  background:rgba(255,255,255,.05);
+  border-left-color:rgba(232,145,58,.3);
+}
+.s-badge {
+  font-family:'DM Mono',monospace; font-size:8px;
+  letter-spacing:.12em; text-transform:uppercase;
+  padding:2px 6px; border-radius:1px; flex-shrink:0; margin-top:2px;
+}
+.s-badge.srch { background:rgba(232,145,58,.13); color:var(--amber); }
+.s-badge.vis  { background:rgba(107,143,94,.15); color:var(--sage); }
+.s-text { font-size:12px; line-height:1.5; color:var(--faint); flex:1; }
+.s-time {
+  font-family:'DM Mono',monospace; font-size:9px;
+  color:rgba(245,237,224,.18); flex-shrink:0;
+}
+
+/* CONCLUSION */
+#conclusion {
+  padding:100px 48px;
+  background:radial-gradient(ellipse at 65% 50%,#1e341e 0%,#080f08 100%);
+  border-top:1px solid rgba(232,145,58,.1);
+}
+.conc-grid {
+  display:grid; grid-template-columns:1.1fr 1fr;
+  gap:72px; max-width:1100px; align-items:start;
+}
+.conc-label {
+  font-family:'DM Mono',monospace; font-size:10px;
+  letter-spacing:.38em; text-transform:uppercase;
+  color:var(--amber); margin-bottom:16px; opacity:.8;
+}
+.conc-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(30px,4vw,48px); font-weight:700; line-height:1.1;
+  margin-bottom:28px;
+}
+.conc-title em { color:var(--amber); font-style:italic; }
+.conc-body {
+  font-size:15px; line-height:1.85; color:var(--muted); margin-bottom:18px;
+}
+.final-quote {
+  margin-top:36px; padding:24px 28px;
+  border:1px solid rgba(212,168,67,.2);
+  background:rgba(212,168,67,.04); position:relative;
+}
+.final-quote::before {
+  content:'"'; position:absolute; top:-18px; left:16px;
+  font-family:'Playfair Display',serif; font-size:60px;
+  color:var(--gold); opacity:.3; line-height:1;
+}
+.final-quote p {
+  font-family:'Playfair Display',serif;
+  font-style:italic; font-size:16px; line-height:1.7;
+  color:rgba(212,168,67,.9);
+}
+.takeaways { display:flex; flex-direction:column; gap:18px; padding-top:8px; }
+.tk {
+  background:var(--card-bg);
+  border:1px solid var(--border); border-left:3px solid var(--amber);
+  padding:20px 22px;
+  opacity:0; transform:translateX(16px);
+  transition:all .6s ease;
+}
+.tk.on { opacity:1; transform:translateX(0); }
+.tk-num {
+  font-family:'DM Mono',monospace; font-size:9px;
+  letter-spacing:.3em; text-transform:uppercase;
+  color:var(--amber); margin-bottom:8px;
+}
+.tk-text { font-size:13.5px; line-height:1.72; color:var(--muted); }
+
+footer {
+  background:#060d06; padding:40px 48px;
+  display:flex; justify-content:space-between; align-items:center;
+  border-top:1px solid rgba(232,145,58,.08);
+}
+.ft {
+  font-family:'DM Mono',monospace; font-size:10px;
+  color:rgba(245,237,224,.25); letter-spacing:.12em;
+}
+
+@keyframes fup   { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fdown { from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fin   { from{opacity:0} to{opacity:1} }
+@keyframes float { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-14px) rotate(3deg)} }
+@keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+@media(max-width:900px){
+  .stage-body{grid-template-columns:1fr;}
+  .conc-grid{grid-template-columns:1fr;gap:48px;}
+  .stage-header{grid-template-columns:auto 1fr;}
+  .stage-time-badge{display:none;}
+  #dots{display:none;}
+  .stage{padding:60px 24px;}
+  footer{flex-direction:column;gap:12px;}
+}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+<nav id="dots"></nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="floater" style="top:12%;left:7%;font-size:44px;animation-delay:0s;">🦋</div>
+  <div class="floater" style="top:68%;right:9%;font-size:26px;animation-delay:3s;">🦋</div>
+  <div class="floater" style="bottom:18%;left:22%;font-size:36px;animation-delay:5.5s;">🦋</div>
+  <div class="h-bug">🦋</div>
+  <p class="h-eye">NCO211 · TMA02 · Part C — Evidence of Idea Development</p>
+  <h1 class="h-title">Chasing the<br><em>Monarch</em></h1>
+  <p class="h-sub">How my understanding of a butterfly's population decline evolved — one source, one question, one search at a time.</p>
+  <p class="h-meta">Amelia Ow Yong &nbsp;·&nbsp; Data Interpretation and Social Analytics &nbsp;·&nbsp; Jan 2026</p>
+  <div class="scroll-cue">
+    <span>Scroll to explore</span>
+    <div class="sc-line"></div>
+  </div>
+</section>
+
+<!-- STAGE 0 -->
+<div class="stage" id="s0">
+  <div class="stage-header">
+    <div class="stage-num">00</div>
+    <div class="stage-title-block">
+      <div class="stage-label">Starting Point</div>
+      <div class="stage-title">Before I Read Anything</div>
+    </div>
+    <div class="stage-time-badge">Before research began</div>
+  </div>
+  <div class="stage-body">
+    <div class="idea-col">
+      <div class="col-head">Idea Development</div>
+      <div class="idea-card">
+        <div class="ic-before">Initial assumption</div>
+        <div class="ic-body">My starting view was simple: monarchs were declining, habitat loss and pesticides were to blame. I assumed any credible source would confirm the same trend, and my task would mainly involve finding evidence to support an obvious conclusion.</div>
+        <div class="ic-shift">
+          <div class="ic-shift-label">Belief at this stage</div>
+          <p>"All organisations measure population the same way. The data will be directly comparable."</p>
+        </div>
+      </div>
+    </div>
+    <div class="q-col">
+      <div class="col-head">Questions I Had</div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"What are monarch butterflies?" — I needed a baseline before picking a topic.</div><div class="q-time">6:48 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"What are monarch butterflies good for?" — what ecological role do they play?</div><div class="q-time">6:48 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Who is interested in monarch patterns?" — who are the key stakeholders?</div><div class="q-time">6:48 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Are monarch butterflies endangered 2025?" — is the situation currently urgent?</div><div class="q-time">6:40 PM</div></div>
+    </div>
+    <div class="s-col">
+      <div class="col-head">Google Search History</div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">what are monarch butterflies</span><span class="s-time">6:48 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">what are monarch butterflies good for</span><span class="s-time">6:48 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">who is interested in monarch patterns</span><span class="s-time">6:48 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">are monarch butterflies endangered 2025</span><span class="s-time">6:40 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Making Sense of Butterfly Declines – National Wildlife Federation</span><span class="s-time">6:40 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Western Monarch Butterfly Population Numbers Signal Dire Need for Intervention</span><span class="s-time">6:41 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Save the monarch | U.S. Fish & Wildlife Service</span><span class="s-time">6:41 PM</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 1 -->
+<div class="stage" id="s1">
+  <div class="stage-header">
+    <div class="stage-num">01</div>
+    <div class="stage-title-block">
+      <div class="stage-label">Source 2 — Xerces Society</div>
+      <div class="stage-title">Western Monarch<br><em>Population Count</em></div>
+    </div>
+    <div class="stage-time-badge">5:10–5:15 PM</div>
+  </div>
+  <div class="stage-body">
+    <div class="idea-col">
+      <div class="col-head">How My Thinking Changed</div>
+      <div class="idea-card">
+        <div class="ic-before">What the source showed</div>
+        <div class="ic-body">Direct volunteer counts at known overwintering sites. Western monarch populations had collapsed dramatically relative to historical levels. The numbers felt concrete and measurable. I now understood that <em>where and when</em> butterflies are counted shapes what the data shows — though I still believed this was a straightforward decline story.</div>
+        <div class="ic-shift">
+          <div class="ic-shift-label">Shift in understanding</div>
+          <p>From "general decline" to "the western population has already undergone a catastrophic collapse." Urgent — but I hadn't yet questioned the counting method itself.</p>
+        </div>
+      </div>
+    </div>
+    <div class="q-col">
+      <div class="col-head">Questions I Had</div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Is the population of monarchs in North America and Mexico the same?" — are eastern and western populations tracked separately?</div><div class="q-time">5:37 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"So what is the actual population number of monarchs in America?" — I realised I didn't have a concrete figure.</div><div class="q-time">7:05 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"What is overwinter?" — I needed to confirm I understood what the overwintering sites actually measure.</div><div class="q-time">11:15 PM</div></div>
+    </div>
+    <div class="s-col">
+      <div class="col-head">Google Search History</div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">About the Western Monarch Count – westernmonarchcount.org</span><span class="s-time">5:12 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">View & Download Western Monarch Count Data</span><span class="s-time">5:13 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Volunteer Information – Western Monarch Count</span><span class="s-time">5:15 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">MonarchMigrationMap_XercesSociety_May2024.jpg (map)</span><span class="s-time">5:10 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">is the population of monarchs in north america and mexico the same</span><span class="s-time">5:37 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">so what is the population of monarchs in america</span><span class="s-time">7:05 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Conservation Status and Ecology of the Monarch – Xerces Society (PDF)</span><span class="s-time">7:12 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">what is overwinter</span><span class="s-time">11:15 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Monarch Butterflies: Their Epic Migration & Hope | World Wildlife Fund</span><span class="s-time">11:13 PM</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 2 -->
+<div class="stage" id="s2">
+  <div class="stage-header">
+    <div class="stage-num">02</div>
+    <div class="stage-title-block">
+      <div class="stage-label">Source 1 — WWF / CONANP</div>
+      <div class="stage-title">Eastern Monarch<br><em>Overwintering Survey</em></div>
+    </div>
+    <div class="stage-time-badge">5:31–5:37 PM</div>
+  </div>
+  <div class="stage-body">
+    <div class="idea-col">
+      <div class="col-head">How My Thinking Changed</div>
+      <div class="idea-card">
+        <div class="ic-before">What the source showed</div>
+        <div class="ic-body">This source didn't count butterflies at all — it measured <em>forest area occupied by colonies</em> as a proxy. A strong year-on-year rebound appeared in the data, but I realised the increase came from a very low base. Conservation momentum can be weakened when a partial rebound is mistaken for full recovery.</div>
+        <div class="ic-shift">
+          <div class="ic-shift-label">Shift in understanding</div>
+          <p>Two major organisations count monarchs differently. Short-term rebound ≠ recovery. Population data from different sources is not automatically comparable.</p>
+        </div>
+      </div>
+    </div>
+    <div class="q-col">
+      <div class="col-head">Questions I Had</div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"WWF–CONANP Monarch Survey Reports" — I searched for this specifically after seeing forest-area measurement mentioned elsewhere.</div><div class="q-time">5:31 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"About North American monarch butterflies" — I re-read the basics after realising eastern and western populations were tracked differently.</div><div class="q-time">11:12 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Inside the monarch migration mystery: flying to Mexico" — understanding why Mexico is the overwintering site.</div><div class="q-time">11:12 PM</div></div>
+    </div>
+    <div class="s-col">
+      <div class="col-head">Google Search History</div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">WWF–CONANP Monarch Survey Reports – NGO/Conservation Report</span><span class="s-time">5:31 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Monarch Butterfly Survey Report 2024–2025 | World Wildlife Fund</span><span class="s-time">5:31 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">WWF_MonarchButterflySurveyResults_2024_2025_English_Acres.pdf</span><span class="s-time">5:32 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">The Populus (secondary reference)</span><span class="s-time">5:37 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">about north american monarch butterflies</span><span class="s-time">11:12 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Inside the monarch butterfly migration mystery: flying to Mexico</span><span class="s-time">11:12 PM</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 3 -->
+<div class="stage" id="s3">
+  <div class="stage-header">
+    <div class="stage-num">03</div>
+    <div class="stage-title-block">
+      <div class="stage-label">Sources 1 & 2 Side by Side</div>
+      <div class="stage-title">Direct Count vs.<br><em>Forest Proxy</em></div>
+    </div>
+    <div class="stage-time-badge">Comparison stage</div>
+  </div>
+  <div class="stage-body">
+    <div class="idea-col">
+      <div class="col-head">How My Thinking Changed</div>
+      <div class="idea-card">
+        <div class="ic-before">The pivotal realisation</div>
+        <div class="ic-body">When I placed the western and eastern sources side by side, my entire research question shifted. It was no longer just "are monarchs declining?" — the more interesting issue was that organisations were measuring completely different things. The western side used direct counts; the eastern used a proxy measure. A source comparison assignment should ask not just <em>what</em> the data says, but <em>how</em> it was produced.</div>
+        <div class="ic-shift">
+          <div class="ic-shift-label">Shift in understanding</div>
+          <p>My focus moved from proving decline to asking how organisations count and frame decline differently — methodology became the story.</p>
+        </div>
+      </div>
+    </div>
+    <div class="q-col">
+      <div class="col-head">Questions I Had</div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"IUCN assessment monarch" — if two organisations disagree, what does the global standard say?</div><div class="q-time">6:40 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Non-negligible near-term risk of extinction to the eastern migratory population" — cross-checking scientific literature against the WWF data.</div><div class="q-time">6:39 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Monarch butterfly habitat over time" — if habitat is shrinking, is that consistent regardless of counting method?</div><div class="q-time">7:11 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Monarch migration habitat is not diminishing" — I found a contradicting claim and wanted to investigate it.</div><div class="q-time">7:12 PM</div></div>
+    </div>
+    <div class="s-col">
+      <div class="col-head">Google Search History</div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">iucn assessment</span><span class="s-time">6:40 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">iucn assessment monarch</span><span class="s-time">6:40 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Non-negligible near-term risk of extinction to eastern migratory monarchs – pubs.usgs.gov</span><span class="s-time">6:39 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">monarch butterfly habitat over time</span><span class="s-time">7:11 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Monarch migration habitat is not diminishing (counter-claim, Facebook)</span><span class="s-time">7:12 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">U.S. Geological Survey – Status Report on Scientific Research on Monarch Butterfly</span><span class="s-time">7:09 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Long-term trends in midwestern milkweed abundances and their relevance to monarch declines (USGS)</span><span class="s-time">7:08 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">In monarch butterfly decline mystery, scientists rule out habitat loss</span><span class="s-time">7:07 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Changes in landscape and climate in Mexico and Texas – effects on migratory habitat</span><span class="s-time">7:31 PM</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 4 -->
+<div class="stage" id="s4">
+  <div class="stage-header">
+    <div class="stage-num">04</div>
+    <div class="stage-title-block">
+      <div class="stage-label">Source 3 — American Soybean Association</div>
+      <div class="stage-title">Beans and<br><em>Butterflies</em></div>
+    </div>
+    <div class="stage-time-badge">6:48–7:31 PM</div>
+  </div>
+  <div class="stage-body">
+    <div class="idea-col">
+      <div class="col-head">How My Thinking Changed</div>
+      <div class="idea-card">
+        <div class="ic-before">Most challenging source</div>
+        <div class="ic-body">This source challenged my assumptions the most. It didn't deny decline but emphasised breeding-season stability, distinguishing between lifecycle stages. I had treated monarch population as a single undivided thing — this source revealed that the answer changes depending on which part of the lifecycle is being measured, and that audience shapes which metric is foregrounded.</div>
+        <div class="ic-shift">
+          <div class="ic-shift-label">Shift in understanding</div>
+          <p>Monarchs can appear stable or threatened depending on whether breeding or overwintering is measured. Target audience determines which metric gets priority in the framing.</p>
+        </div>
+      </div>
+    </div>
+    <div class="q-col">
+      <div class="col-head">Questions I Had</div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"What are monarch butterflies to farmers?" — I searched this before reading the ASA article to approach it without pre-existing bias.</div><div class="q-time">6:48 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Which pesticides kill monarchs?" and "farming area in America and monarch pathway" — testing whether agriculture is genuinely implicated in decline.</div><div class="q-time">6:51 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Major pesticide companies in America / Bayer corp reports" — checking the agricultural industry's broader stake in this issue.</div><div class="q-time">6:52 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Do monarch butterflies cause problems?" — testing whether any sources framed monarchs negatively for agriculture.</div><div class="q-time">6:49 PM</div></div>
+    </div>
+    <div class="s-col">
+      <div class="col-head">Google Search History</div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">what are monarch butterflies to farmers</span><span class="s-time">6:48 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">do monarch butterflies cause problems</span><span class="s-time">6:49 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">monarch butterfly conspiracy</span><span class="s-time">6:50 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">which pesticides kill monarchs</span><span class="s-time">6:51 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">farming area in america and monarch pathway</span><span class="s-time">6:51 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">major pesticide companies in america</span><span class="s-time">6:52 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Bayer Annual Report 2024 · Bayer's Annual Reports | Bayer Global</span><span class="s-time">6:52–6:53 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">farmers for monarchs</span><span class="s-time">6:59 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Collaborating to Save the Iconic Monarch Butterfly (ASA)</span><span class="s-time">6:59 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">american soybean association monarchs</span><span class="s-time">7:25 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Protecting Monarchs, Other Pollinators & Wildlife – soygrowers.com</span><span class="s-time">7:25 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Monarch Collaborative – American Soybean Association</span><span class="s-time">7:26 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Agriculture Industry Reacts to Proposal to List Monarch Butterfly</span><span class="s-time">7:26 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">2025-ASA-Resolutions-Bylaws PDF · Key Issues – soygrowers.com</span><span class="s-time">7:29 PM</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 5 -->
+<div class="stage" id="s5">
+  <div class="stage-header">
+    <div class="stage-num">05</div>
+    <div class="stage-title-block">
+      <div class="stage-label">Source 4 — U.S. Fish and Wildlife Service</div>
+      <div class="stage-title">Species Status &<br><em>Critical Habitat</em></div>
+    </div>
+    <div class="stage-time-badge">7:00–7:26 PM</div>
+  </div>
+  <div class="stage-body">
+    <div class="idea-col">
+      <div class="col-head">How My Thinking Changed</div>
+      <div class="idea-card">
+        <div class="ic-before">The reconciling source</div>
+        <div class="ic-body">The USFWS brought the full lifecycle together. It acknowledged variability and uncertainty but still concluded monarchs face high long-term risk. This reconciled the earlier contradiction: breeding-stage stability does not cancel out overwintering or migration risk. Written conservatively for policymakers — yet even that measured framing pointed toward serious concern.</div>
+        <div class="ic-shift">
+          <div class="ic-shift-label">Shift in understanding</div>
+          <p>The sources are not contradictory — they focus on different parts of the same ecological problem. Understanding that resolved the tension between all four sources.</p>
+        </div>
+      </div>
+    </div>
+    <div class="q-col">
+      <div class="col-head">Questions I Had</div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"USFWS proposal to list the monarch butterfly as a threatened species" — what regulatory action was actually being considered?</div><div class="q-time">7:01 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Monarch butterfly expected to go extinct by 2080" — a Reddit headline I encountered; needed to check its scientific basis.</div><div class="q-time">6:42 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Monarch Listing Decision – Monarch Watch" — what did independent scientists say about the ESA listing?</div><div class="q-time">6:42 PM</div></div>
+      <div class="q-item"><div class="q-mark">?</div><div class="q-text">"Farmers for Monarchs Coalition Update (2023 & 2025)" — how has the agricultural response to the listing evolved?</div><div class="q-time">6:43 PM</div></div>
+    </div>
+    <div class="s-col">
+      <div class="col-head">Google Search History</div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Home – Farmers for Monarchs · farmersformonarchs.org</span><span class="s-time">7:00 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">ESA Listing Decision Toolkit – Farmers for Monarchs</span><span class="s-time">7:01 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Regulations.gov (public comments on monarch listing)</span><span class="s-time">7:02 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Questions and answers: Proposal to list the monarch butterfly (USFWS)</span><span class="s-time">7:01 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">USFWS proposal to list the monarch butterfly as a threatened species</span><span class="s-time">7:01 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Monarch (Danaus plexippus) Species Status Assessment Report – USFWS</span><span class="s-time">7:26 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">ssa_monarch-butterfly_2024.pdf (Species Status Assessment)</span><span class="s-time">7:25 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">"Monarch Butterflies Expected to Go Extinct by 2080" – Reddit thread</span><span class="s-time">6:42 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">Monarch Listing Decision – Monarch Watch</span><span class="s-time">6:42 PM</span></div>
+      <div class="s-entry"><span class="s-badge srch">search</span><span class="s-text">"Farmers for Monarchs" Coalition Update (2023 & 2025) – Advocacy/Industry Perspective</span><span class="s-time">6:43 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">U.S. Geological Survey – monarch butterfly research overview</span><span class="s-time">7:07 PM</span></div>
+      <div class="s-entry"><span class="s-badge vis">visited</span><span class="s-text">The Taggart Saxon Schubert Fund (funding context)</span><span class="s-time">10:47 PM</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONCLUSION -->
+<section id="conclusion">
+  <p class="conc-label">Final Understanding — Three Things I Didn't Know at the Start</p>
+  <div class="conc-grid">
+    <div>
+      <h2 class="conc-title">What the Process<br><em>Taught Me</em></h2>
+      <p class="conc-body">What began as a simple question — "are monarch butterflies declining?" — became a much more layered inquiry about how data is produced, framed, and selectively presented depending on the organisation, the methodology, and the intended audience.</p>
+      <p class="conc-body">The most important realisation was not about monarchs themselves, but about the nature of data sources: the same species can appear stable or critically threatened depending on which life stage is prioritised, how the count is conducted, and who is reading the results.</p>
+      <div class="final-quote">
+        <p>The same species can appear "stable" or "at risk" depending on life stage prioritised, target audience, and author — not because one source is wrong, but because each is measuring a different part of the same problem.</p>
+      </div>
+    </div>
+    <div class="takeaways">
+      <div class="tk" data-td="0">
+        <div class="tk-num">Takeaway 01 — Methodology</div>
+        <div class="tk-text">Monarch population data is not automatically comparable across organisations. Direct butterfly counts (Xerces, western) and forest-area proxy measurements (WWF/CONANP, eastern) capture fundamentally different things — yet both are cited as "population data."</div>
+      </div>
+      <div class="tk" data-td="1">
+        <div class="tk-num">Takeaway 02 — Baselines Matter</div>
+        <div class="tk-text">A short-term rebound is not the same as recovery. When the baseline is severely depleted, even dramatic gains may leave populations far below historical norms. Headlines citing percentage growth without baseline context mislead.</div>
+      </div>
+      <div class="tk" data-td="2">
+        <div class="tk-num">Takeaway 03 — Framing & Audience</div>
+        <div class="tk-text">Different conclusions about monarch decline often reflect different measurement methods, different lifecycle stages, and different target audiences — not one source being wrong. Understanding a source requires knowing who wrote it, for whom, and why.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="ft">NCO211 · TMA02 · Part C — Evidence of Idea Development</div>
+  <div class="ft" style="font-size:20px;opacity:.15;">🦋</div>
+  <div class="ft">Amelia Ow Yong · SUSS · Jan 2026</div>
+</footer>
+
+<script>
+const sectionIds = ['hero','s0','s1','s2','s3','s4','s5','conclusion'];
+const dotContainer = document.getElementById('dots');
+sectionIds.forEach((id, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.onclick = () => document.getElementById(id)?.scrollIntoView({ behavior:'smooth' });
+  dotContainer.appendChild(d);
+});
+const dots = dotContainer.querySelectorAll('.dot');
+
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('prog').style.width = (scrolled / total * 100) + '%';
+  sectionIds.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top <= window.innerHeight * 0.5 && r.bottom >= window.innerHeight * 0.5) {
+      dots.forEach(d => d.classList.remove('on'));
+      dots[i]?.classList.add('on');
+    }
+  });
+});
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    if (el.classList.contains('tk')) {
+      setTimeout(() => el.classList.add('on'), (parseInt(el.dataset.td)||0) * 150);
+    } else {
+      el.classList.add('on');
+    }
+    io.unobserve(el);
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.stage-header, .idea-col, .q-col, .s-col, .tk').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
